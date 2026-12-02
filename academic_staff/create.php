@@ -2,7 +2,7 @@
 include_once __DIR__ . "/store.php";
 
 $pageTitle = "Öğretim Elemanı Ekle";
-$pagePath = "/academic_staff_legacy/index.php";
+$pagePath = "/academic_staff/index.php";
 
 $staffCount = 1;
 

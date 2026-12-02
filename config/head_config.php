@@ -1,5 +1,6 @@
 <?php
 include_once __DIR__ . "/paths_config.php";
+require_once 'db.php';
 $pageTitle ??= "";
 ?>
 
