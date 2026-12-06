@@ -1,25 +1,13 @@
 <?php
+require_once '../config/db.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-if (!isset($_SESSION["students"])) {
-    $_SESSION["students"] =
-        [
-            [
-                "id" => 1,
-                "schoolNo" => "0001",
-                "name" => "Mehmet Efe",
-                "surname" => "Özcan",
-                "departmant" => "Bilgisayar ve Öğretim Teknolohileri Öğretmenliği",
-                "phone" => "05519414940",
-                "email" => "ozcanmehmetefe@gmail.com",
-            ]
-        ];
-}
+$_SESSION['students'] = $pdo->query('SELECT id, school_no AS schoolNo, name, surname, departmant, phone, email FROM student')->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
-    deleteStudent((int) $_POST['id']);
+    deleteStudent((int) $_POST['id'], $pdo);
 
     header("Location: index.php");
     exit;
@@ -27,17 +15,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $ids = array_column($_SESSION['students'] ?? [], 'id');
-
-    $_SESSION['students'][] = [
-        'id' => $ids ? max($ids) + 1 : 1,
-        'schoolNo' => trim($_POST['schoolNo'] ?? ''),
-        'name' => trim($_POST['name'] ?? ''),
-        'surname' => trim($_POST['surname'] ?? ''),
-        'departmant' => trim($_POST['departmant'] ?? ''),
-        'phone' => trim($_POST['phone'] ?? ''),
-        'email' => trim($_POST['email'] ?? ''),
-    ];
+    $stmt = $pdo->prepare('INSERT INTO student (school_no, name, surname, departmant, phone, email) VALUES (?,?,?,?,?,?)');
+    $stmt->execute([
+        trim($_POST['schoolNo'] ?? ''),
+        trim($_POST['name'] ?? ''),
+        trim($_POST['surname'] ?? ''),
+        trim($_POST['departmant'] ?? ''),
+        trim($_POST['phone'] ?? ''),
+        trim($_POST['email'] ?? ''),
+    ]);
 
     header("Location: index.php");
     exit;
@@ -48,14 +34,9 @@ function getStudents(): array
 {
     return $_SESSION["students"] ?? [];
 }
-function deleteStudent(int $id): void
+function deleteStudent(int $id, PDO $pdo): void
 {
-    $_SESSION['students'] = array_values(array_filter(
-        $_SESSION['students'],
-        fn($student) => $student['id'] !== $id
-    ));
+    $stmt = $pdo->prepare('DELETE FROM student WHERE id=?');
+    $stmt->execute([$id]);
 }
-
-
-
 ?>

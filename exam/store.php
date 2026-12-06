@@ -1,34 +1,19 @@
 <?php
+require_once '../config/db.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-if (!isset($_SESSION['exams'])) {
-    $_SESSION['exams'] = [
-        [
-            'id' => 1,
-            'lesson' => "Web Tabanlı Programlama",
-            'student' => "Mehmet Efe Özcan",
-            'viseNote' => 100, // :D
-            'finalNote' => 100, // :D
-            'reviewNote' => 100, // :D
-            'successNote' => 100, // :D
-            'letterNote' => 'AA', // :D
-            'status' => 'Geçti', // :D
-        ]
-    ];
-}
+$_SESSION['exams'] = $pdo->query('SELECT id, lesson, student, vise_note AS viseNote, final_note AS finalNote, review_note AS reviewNote, success_note AS successNote, letter_note AS letterNote, status FROM exam')->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
-    deleteExam((int) $_POST['id']);
+    deleteExam((int) $_POST['id'], $pdo);
 
     header('Location: index.php');
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $ids = array_column($_SESSION['exams'] ?? [], 'id');
-
     $viseNote = (int) $_POST['viseNote'] ?? 0;
     $finalNote = (int) $_POST['finalNote'] ?? 0;
     $reviewNote = (int) $_POST['reviewNote'] ?? 0;
@@ -55,17 +40,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $letterNote = 'FD';
     }
 
-    $_SESSION['exams'][] = [
-        'id' => $ids ? max($ids) + 1 : 1,
-        'lesson' => trim($_POST['lesson'] ?? ''),
-        'student' => trim($_POST['student'] ?? ''),
-        'viseNote' => $viseNote,
-        'finalNote' => $finalNote,
-        'reviewNote' => $reviewNote,
-        'successNote' => $successNote,
-        'letterNote' => $letterNote,
-        'status' => $finalNote > 50 && $successNote > 50 ? 'Geçti' : 'Kaldı',
-    ];
+    $stmt = $pdo->prepare('INSERT INTO exam (lesson, student, vise_note, final_note, review_note, success_note, letter_note, status) VALUES (?,?,?,?,?,?,?,?)');
+    $stmt->execute([
+        trim($_POST['lesson'] ?? ''),
+        trim($_POST['student'] ?? ''),
+        $viseNote,
+        $finalNote,
+        $reviewNote,
+        $successNote,
+        $letterNote,
+        $finalNote > 50 && $successNote > 50 ? 'Geçti' : 'Kaldı',
+    ]);
 
     header('Location: index.php');
     exit;
@@ -77,12 +62,9 @@ function getExams(): array
     return $_SESSION['exams'] ?? [];
 }
 
-function deleteExam(int $id): void
+function deleteExam(int $id, PDO $pdo): void
 {
-
-    $_SESSION['exams'] = array_values(array_filter(
-        $_SESSION['exams'],
-        fn($exam) => $exam['id'] !== $id
-    ));
+    $stmt = $pdo->prepare('DELETE FROM exam WHERE id=?');
+    $stmt->execute([$id]);
 }
 ?>

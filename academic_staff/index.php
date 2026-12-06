@@ -1,4 +1,5 @@
 <?php
+require_once '../config/db.php';
 include_once __DIR__ . "/store.php";
 
 $pageTitle = "Öğretim Elemanları";

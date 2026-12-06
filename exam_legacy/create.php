@@ -1,4 +1,5 @@
 <?php
+require_once '../config/db.php';
 include_once __DIR__ . "/store.php";
 include_once dirname(__DIR__) . "/lesson/store.php";
 include_once dirname(__DIR__) . "/student/store.php";

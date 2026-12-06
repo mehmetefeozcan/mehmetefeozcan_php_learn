@@ -1,4 +1,5 @@
 <?php
+require_once '../config/db.php';
 $pageTitle = "Yeni Ders Oluştur";
 $pagePath = "/lesson/index.php";
 

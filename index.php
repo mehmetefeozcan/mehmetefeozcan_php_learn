@@ -1,4 +1,5 @@
 <?php
+require_once './config/db.php';
 $pageTitle = "Hoşgeldiniz";
 $pagePath = "/index.php";
 ?>
