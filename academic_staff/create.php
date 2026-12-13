@@ -2,7 +2,8 @@
 require_once '../config/db.php';
 include_once __DIR__ . "/store.php";
 
-$pageTitle = "Öğretim Elemanı Ekle";
+$item ??= null;
+$pageTitle = $item ? "Öğretim Elemanı Düzenle" : "Öğretim Elemanı Ekle";
 $pagePath = "/academic_staff/index.php";
 
 $staffCount = 1;
@@ -35,8 +36,10 @@ if (isset($_GET["staffCount"])) {
                 <a href="index.php" class="btn btn-sm btn-light">Geri Dön</a>
             </span>
         </div>
+        <?php if (!$item): ?>
         <div class="w-25">
             <form action="" method="GET">
+                <input type="hidden" name="islem" value="ekle">
                 <label for="staffCount" class="form-label">Öğretim Elemanı Sayısı</label>
                 <select class="form-control col" id="staffCount" name="staffCount" required
                     onchange="this.form.submit()">
@@ -46,8 +49,13 @@ if (isset($_GET["staffCount"])) {
                 </select>
             </form>
         </div>
+        <?php endif ?>
 
         <form action="store.php" method="post" class="mt-4 d-flex gap-4 row">
+            <?php if ($item): ?>
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+            <?php endif ?>
             <?php for ($x = 1; $x <= $staffCount; $x++): ?>
                 <div class="container rounded-4 bg-white p-4">
                     <p> <?= $x ?>. </p>
@@ -55,23 +63,23 @@ if (isset($_GET["staffCount"])) {
                         <div class="col">
                             <label for="registirationNo_<?= $x ?>" class="form-label">Sicil No</label>
                             <input type="text" inputmode="numeric" class="form-control" id="regististrationNo_<?= $x ?>"
-                                name="registirationNo[]" placeholder="Sicil no giriniz" required>
+                                name="registirationNo[]" value="<?= htmlspecialchars($item['registirationNo'] ?? '') ?>" placeholder="Sicil no giriniz" required>
                         </div>
                         <span class="col">
                             <label for="email_<?= $x ?>" class="form-label">E-Posta</label>
-                            <input type="email" class="form-control" id="email_<?= $x ?>" name="email[]"
+                            <input type="email" class="form-control" id="email_<?= $x ?>" name="email[]" value="<?= htmlspecialchars($item['email'] ?? '') ?>"
                                 placeholder="E-Posta giriniz" required>
                         </span>
                     </div>
                     <div class="row mt-4 gap-2">
                         <span class="col">
                             <label for="name_<?= $x ?>" class="form-label">Ad</label>
-                            <input type="text" class="form-control" id="name_<?= $x ?>" name="name[]"
+                            <input type="text" class="form-control" id="name_<?= $x ?>" name="name[]" value="<?= htmlspecialchars($item['name'] ?? '') ?>"
                                 placeholder="Ad giriniz" required>
                         </span>
                         <span class="col">
                             <label for="surname_<?= $x ?>" class="form-label">Soyad</label>
-                            <input type="text" class="form-control" id="surname_<?= $x ?>" name="surname[]"
+                            <input type="text" class="form-control" id="surname_<?= $x ?>" name="surname[]" value="<?= htmlspecialchars($item['surname'] ?? '') ?>"
                                 placeholder="Soyad giriniz" required>
                         </span>
                     </div>

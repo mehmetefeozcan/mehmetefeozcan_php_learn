@@ -1,6 +1,7 @@
 <?php
 require_once '../config/db.php';
-$pageTitle = "Yeni Ders Oluştur";
+$item ??= null;
+$pageTitle = $item ? "Ders Düzenle" : "Yeni Ders Oluştur";
 $pagePath = "/lesson/index.php";
 
 $academicStaffList = [
@@ -43,6 +44,9 @@ $durationList = [
     "150",
     "180"
 ];
+
+[$start, $end] = explode('-', $item['classTime'] ?? '') + ['', ''];
+$duration = $start && $end ? (string) ((strtotime($end) - strtotime($start)) / 60) : '';
 ?>
 
 <!DOCTYPE html>
@@ -68,19 +72,23 @@ $durationList = [
             </span>
         </div>
         <form action="store.php" method="POST">
+            <?php if ($item): ?>
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+            <?php endif ?>
             <div class="mt-4">
                 <label for="lessonCode" class="form-label">Ders Kodu</label>
-                <input type="text" class="form-control" id="lessonCode" name="lessonCode"
+                <input type="text" class="form-control" id="lessonCode" name="lessonCode" value="<?= htmlspecialchars($item['code'] ?? '') ?>"
                     placeholder="Ders kodu giriniz" required>
             </div>
             <div class="mt-4">
                 <label for="lessonName" class="form-label">Ders Adı</label>
-                <input type="text" class="form-control" id="lessonName" name="lessonName" placeholder="Ders adı giriniz"
+                <input type="text" class="form-control" id="lessonName" name="lessonName" value="<?= htmlspecialchars($item['title'] ?? '') ?>" placeholder="Ders adı giriniz"
                     required>
             </div>
             <div class="mt-4">
                 <label for="lessonCredit" class="form-label">Ders Kredisi</label>
-                <input type="number" class="form-control" id="lessonCredit" name="lessonCredit"
+                <input type="number" class="form-control" id="lessonCredit" name="lessonCredit" value="<?= htmlspecialchars($item['credit'] ?? '') ?>"
                     placeholder="Ders kredisi giriniz" required>
             </div>
             <div class="mt-4">
@@ -88,11 +96,11 @@ $durationList = [
                 <select class="form-select" aria-label="Öğretim üyesi seçiniz" id="lessonStaff" name="lessonStaff"
                     required>
                     <option value="">Öğretim üyesi seçiniz</option>
-                    <?php foreach ($academicStaffList as $i): ?>
-                        <option value="<?= $i['name'] ?>">
-                            <?= $i['name'] ?>
-                        </option>
-                    <?php endforeach ?>
+                    <?php foreach (array_unique(array_filter([$item['academicStaff'] ?? null, ...array_column($academicStaffList, 'name')])) as $o): ?>
+                            <option value="<?= htmlspecialchars($o) ?>" <?= $o == ($item['academicStaff'] ?? null) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($o) ?>
+                            </option>
+                        <?php endforeach ?>
                 </select>
             </div>
 
@@ -101,9 +109,9 @@ $durationList = [
                     <label for="classDay" class="form-label">Ders Günü</label>
                     <select class="form-select" aria-label="Ders günü seçiniz" id="classDay" name="classDay" required>
                         <option value="">Ders günü seçiniz</option>
-                        <?php foreach ($dayList as $i): ?>
-                            <option value="<?= $i['name'] ?>">
-                                <?= $i['name'] ?>
+                        <?php foreach (array_unique(array_filter([$item['classDay'] ?? null, ...array_column($dayList, 'name')])) as $o): ?>
+                            <option value="<?= htmlspecialchars($o) ?>" <?= $o == ($item['classDay'] ?? null) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($o) ?>
                             </option>
                         <?php endforeach ?>
                     </select>
@@ -113,9 +121,9 @@ $durationList = [
                     <select class="form-select" aria-label="Dersin başlangıç saatini seçiniz" id="classStartTime"
                         name="classStartTime" required>
                         <option value="">Saat seçiniz</option>
-                        <?php foreach ($timeList as $i): ?>
-                            <option value="<?= $i ?>">
-                                <?= $i ?>
+                        <?php foreach (array_unique(array_filter([$start, ...$timeList])) as $o): ?>
+                            <option value="<?= htmlspecialchars($o) ?>" <?= $o == ($start) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($o) ?>
                             </option>
                         <?php endforeach ?>
 
@@ -126,16 +134,16 @@ $durationList = [
                     <select class="form-select" aria-label="Ders süresi seçiniz" id="classDuration" name="classDuration"
                         required>
                         <option value="">Saat seçiniz</option>
-                        <?php foreach ($durationList as $i): ?>
-                            <option value="<?= $i ?>">
-                                <?= $i ?> dk
+                        <?php foreach (array_unique(array_filter([$duration, ...$durationList])) as $o): ?>
+                            <option value="<?= htmlspecialchars($o) ?>" <?= $o == ($duration) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($o) ?> dk
                             </option>
                         <?php endforeach ?>
                     </select>
                 </span>
                 <span class="col">
                     <label for="lessonDetailLink" class="form-label">EBS Linki</label>
-                    <input type="text" class="form-control" id="lessonDetailLink" name="lessonDetailLink"
+                    <input type="text" class="form-control" id="lessonDetailLink" name="lessonDetailLink" value="<?= htmlspecialchars($item['link'] ?? '') ?>"
                         placeholder="Link giriniz">
                 </span>
             </div>
@@ -143,7 +151,7 @@ $durationList = [
             <div class="mt-4">
                 <label for="lessonDetail" class="form-label">Ders Detayları</label>
                 <textarea class="form-control" id="lessonDetail" name="lessonDetail"
-                    placeholder="Ders detayları giriniz" rows="5"></textarea>
+                    placeholder="Ders detayları giriniz" rows="5"><?= htmlspecialchars($item['detail'] ?? '') ?></textarea>
             </div>
             <div class="row justify-content-end mt-4">
                 <div class="col-auto">

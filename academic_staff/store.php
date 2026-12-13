@@ -23,53 +23,41 @@ foreach ($data as $key => $value) {
 }
 
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
-    deleteAcademicStaff((int) $_POST['id'], $pdo);
-
-    header('Location: index.php');
-    exit;
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $ids = array_column($_SESSION['academicStaffs'] ?? [], 'id');
-    $maxId = $ids ? max($ids) + 1 : 1;
+    $id = (int) ($_POST['id'] ?? 0);
 
+    switch ($_POST['action'] ?? 'add') {
+        case 'add':
+            foreach ($_POST['registirationNo'] as $i => $registirationNo) {
+                $stmt = $pdo->prepare('INSERT INTO academic_staff (registiration_no, email, name, surname) VALUES (?,?,?,?)');
+                $stmt->execute([
+                    trim($registirationNo),
+                    trim($_POST['email'][$i] ?? ''),
+                    trim($_POST['name'][$i] ?? ''),
+                    trim($_POST['surname'][$i] ?? ''),
+                ]);
+            }
+            break;
 
-    $registirationNoList = $_POST['registirationNo'];
-    $nameList = $_POST['name'];
-    $surnameList = $_POST['surname'];
-    $emailList = $_POST['email'];
+        case 'update':
+            $stmt = $pdo->prepare('UPDATE academic_staff SET registiration_no=?, email=?, name=?, surname=? WHERE id=?');
+            $stmt->execute([
+                trim($_POST['registirationNo'][0] ?? ''),
+                trim($_POST['email'][0] ?? ''),
+                trim($_POST['name'][0] ?? ''),
+                trim($_POST['surname'][0] ?? ''),
+                $id,
+            ]);
+            break;
 
-    $count = count($registirationNoList);
-
-    for ($i = 0; $i < $count; $i++) {
-        $registirationNo = trim($registirationNoList[$i] ?? "0000");
-        $name = trim($nameList[$i] ?? "");
-        $surname = trim($surnameList[$i] ?? "");
-        $email = trim($emailList[$i] ?? "");
-
-        $_SESSION['academicStaffs'][] = [
-            "id" => $maxId,
-            "registirationNo" => $registirationNo,
-            "name" => $name,
-            "surname" => $surname,
-            "email" => $email,
-        ];
-
-        $stmt = $pdo->prepare('INSERT INTO academic_staff (registiration_no, email, name, surname) VALUES (?,?,?,?)');
-        $stmt->execute([$registirationNo, $email, $name, $surname]);
-
-        $maxId++;
-
+        case 'delete':
+            deleteAcademicStaff($id, $pdo);
+            break;
     }
 
-
-
-
     header('Location: index.php');
     exit;
 }
-
 
 function getAcademicStaff(): array
 {

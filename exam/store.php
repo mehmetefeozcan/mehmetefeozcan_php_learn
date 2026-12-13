@@ -6,17 +6,12 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $_SESSION['exams'] = $pdo->query('SELECT id, lesson, student, vise_note AS viseNote, final_note AS finalNote, review_note AS reviewNote, success_note AS successNote, letter_note AS letterNote, status FROM exam')->fetchAll();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
-    deleteExam((int) $_POST['id'], $pdo);
-
-    header('Location: index.php');
-    exit;
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $viseNote = (int) $_POST['viseNote'] ?? 0;
-    $finalNote = (int) $_POST['finalNote'] ?? 0;
-    $reviewNote = (int) $_POST['reviewNote'] ?? 0;
+    $id = (int) ($_POST['id'] ?? 0);
+
+    $viseNote = (int) ($_POST['viseNote'] ?? 0);
+    $finalNote = (int) ($_POST['finalNote'] ?? 0);
+    $reviewNote = (int) ($_POST['reviewNote'] ?? 0);
     $successNote = $viseNote * 0.4 + $finalNote * 0.5 + $reviewNote * 0.1;
 
     $letterNote = 'AA';
@@ -40,8 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $letterNote = 'FD';
     }
 
-    $stmt = $pdo->prepare('INSERT INTO exam (lesson, student, vise_note, final_note, review_note, success_note, letter_note, status) VALUES (?,?,?,?,?,?,?,?)');
-    $stmt->execute([
+    $values = [
         trim($_POST['lesson'] ?? ''),
         trim($_POST['student'] ?? ''),
         $viseNote,
@@ -50,12 +44,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $successNote,
         $letterNote,
         $finalNote > 50 && $successNote > 50 ? 'Geçti' : 'Kaldı',
-    ]);
+    ];
+
+    switch ($_POST['action'] ?? 'add') {
+        case 'add':
+            $stmt = $pdo->prepare('INSERT INTO exam (lesson, student, vise_note, final_note, review_note, success_note, letter_note, status) VALUES (?,?,?,?,?,?,?,?)');
+            $stmt->execute($values);
+            break;
+
+        case 'update':
+            $stmt = $pdo->prepare('UPDATE exam SET lesson=?, student=?, vise_note=?, final_note=?, review_note=?, success_note=?, letter_note=?, status=? WHERE id=?');
+            $stmt->execute([...$values, $id]);
+            break;
+
+        case 'delete':
+            deleteExam($id, $pdo);
+            break;
+    }
 
     header('Location: index.php');
     exit;
 }
-
 
 function getExams(): array
 {

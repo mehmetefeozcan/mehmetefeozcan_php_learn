@@ -1,6 +1,7 @@
 <?php
 require_once '../config/db.php';
-$pageTitle = "Öğrenci Ekle";
+$item ??= null;
+$pageTitle = $item ? "Öğrenci Düzenle" : "Öğrenci Ekle";
 $pagePath = "/student/index.php";
 
 
@@ -34,18 +35,24 @@ $departmentList = [
             </span>
         </div>
         <form action="store.php" method="post">
+            <?php if ($item): ?>
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+            <?php endif ?>
             <div class="row mt-4 gap-2">
                 <div class="col">
                     <label for="schoolNo" class="form-label">Okul No</label>
-                    <input type="text" inputmode="numeric" class="form-control" id="schoolNo" name="schoolNo"
+                    <input type="text" inputmode="numeric" class="form-control" id="schoolNo" name="schoolNo" value="<?= htmlspecialchars($item['schoolNo'] ?? '') ?>"
                         placeholder="Okul no giriniz" required>
                 </div>
                 <div class="col">
                     <label for="departmant" class="form-label">Bölüm</label>
                     <select name="departmant" id="departmant" aria-label="Bölüm seçiniz" class="form-select" required>
                         <option value="">Bölüm seçiniz</option>
-                        <?php foreach ($departmentList as $i): ?>
-                            <option value="<?= $i ?>"><?= $i ?></option>
+                        <?php foreach (array_unique(array_filter([$item['departmant'] ?? null, ...$departmentList])) as $o): ?>
+                            <option value="<?= htmlspecialchars($o) ?>" <?= $o == ($item['departmant'] ?? null) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($o) ?>
+                            </option>
                         <?php endforeach ?>
                     </select>
                 </div>
@@ -53,23 +60,23 @@ $departmentList = [
             <div class="row mt-4 gap-2">
                 <span class="col">
                     <label for="name" class="form-label">Ad</label>
-                    <input type="text" class="form-control" id="name" name="name" placeholder="Ad giriniz" required>
+                    <input type="text" class="form-control" id="name" name="name" value="<?= htmlspecialchars($item['name'] ?? '') ?>" placeholder="Ad giriniz" required>
                 </span>
                 <span class="col">
                     <label for="surname" class="form-label">Soyad</label>
-                    <input type="text" class="form-control" id="surname" name="surname" placeholder="Soyad giriniz"
+                    <input type="text" class="form-control" id="surname" name="surname" value="<?= htmlspecialchars($item['surname'] ?? '') ?>" placeholder="Soyad giriniz"
                         required>
                 </span>
             </div>
             <div class="row mt-4 gap-2">
                 <span class="col">
                     <label for="email" class="form-label">E-Posta</label>
-                    <input type="email" class="form-control" id="email" name="email" placeholder="E-Posta giriniz"
+                    <input type="email" class="form-control" id="email" name="email" value="<?= htmlspecialchars($item['email'] ?? '') ?>" placeholder="E-Posta giriniz"
                         required>
                 </span>
                 <span class="col">
                     <label for="phone" class="form-label">Telefon</label>
-                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="Telefon giriniz"
+                    <input type="tel" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($item['phone'] ?? '') ?>" placeholder="Telefon giriniz"
                         required>
                 </span>
             </div>

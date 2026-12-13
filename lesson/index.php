@@ -2,6 +2,30 @@
 require_once '../config/db.php';
 require_once __DIR__ . "/store.php";
 
+switch ($_GET['islem'] ?? 'listele') {
+    case 'ekle':
+        require __DIR__ . '/create.php';
+        exit;
+
+    case 'duzenle':
+        $item = array_column(getLessons(), null, 'id')[(int) ($_GET['id'] ?? 0)] ?? null;
+        if ($item) {
+            require __DIR__ . '/create.php';
+            exit;
+        }
+        break;
+
+    case 'sil':
+        $item = array_column(getLessons(), null, 'id')[(int) ($_GET['id'] ?? 0)] ?? null;
+        if ($item) {
+            $itemName = $item['title'];
+            require __DIR__ . '/../components/delete_page.php';
+            exit;
+        }
+        break;
+}
+
+// listele (varsayılan)
 $pageTitle = "Dersler";
 $pagePath = "/lesson/index.php";
 
@@ -28,7 +52,7 @@ $tableItems = getLessons();
                 </h3>
             </span>
             <div class="col-auto">
-                <a class="btn btn-primary btn-sm rounded-2" href="create.php" role="button">Yeni Ders Oluştur</a>
+                <a class="btn btn-primary btn-sm rounded-2" href="index.php?islem=ekle" role="button">Yeni Ders Oluştur</a>
             </div>
         </div>
         <table class="table table-striped table-hover mt-4">
@@ -69,12 +93,8 @@ $tableItems = getLessons();
                                 Detaylar
                             </button>
 
-                            <form action="store.php" method="POST" class="col p-0"
-                                onsubmit="return confirm('Bu dersi silmek istediğinize emin misiniz?');">
-                                <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="id" value="<?= htmlspecialchars($i['id']) ?>">
-                                <button type="submit" class="btn btn-danger btn-sm w-100">Sil</button>
-                            </form>
+                            <a class="btn btn-warning btn-sm col" href="index.php?islem=duzenle&id=<?= (int) $i['id'] ?>">Düzenle</a>
+                            <a class="btn btn-danger btn-sm col" href="index.php?islem=sil&id=<?= (int) $i['id'] ?>">Sil</a>
                         </td>
                     </tr>
                 <?php endforeach ?>
